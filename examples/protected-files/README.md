@@ -13,4 +13,4 @@ The kit's [merge guard](../../kit/scripts/guard.py) stops agents from changing t
 
 ## Not done yet
 - The spec was written together with the code, not approved first. The next example should start from a merged spec.
-- The GitHub workflow has been checked for its logic by running the same commands locally, but not on GitHub itself.
+- On GitHub, a label added by hand and a rule that makes the check required are [still to be tried](evidence.md#on-github).

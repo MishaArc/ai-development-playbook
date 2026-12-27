@@ -5,7 +5,7 @@
 - Compares the base branch with the merged result, so a branch with two merge bases can't hide a reverted test.
 - `closed:` patterns refuse new files as well. The template uses them for workflows and pytest's setup files.
 - The hook blocks when git can't read the repository, instead of letting the edit through.
-- Approval is withdrawn by new commits or a new target branch, and counts only when a person added the label.
+- Approval is withdrawn by new commits or a new target branch, and counts only when a person added the label directly, not through an app.
 
 Projects that already use the guard need to copy `guard.py` and `guard.yml` again, and add the `closed:` patterns to their list.
 

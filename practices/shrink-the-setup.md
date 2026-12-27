@@ -12,7 +12,7 @@ Every instruction needs a reason to stay. "It has always been there" isn't one.
 
 ## Why
 - **Old workarounds become noise.** [Anthropic's guide](https://code.claude.com/docs/en/best-practices) now has a list of its own earlier advice to drop, including capitalized warnings and architecture notes.
-- **The vendor does it too.** On the Lex Fridman podcast, the head of Claude Code [reportedly said](https://cellcog.ai/blog/boris-cherny-lex-fridman-claude-code/) that his team deleted about 80% of the system prompt when Opus 5 shipped.
+- **The vendor does it too.** Anthropic [removed over 80% of Claude Code's system prompt](https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/) for models like Opus 5 and reports no measurable loss on its own coding evaluations. The head of Claude Code [says more was cut for Opus 5.5](https://lexfridman.com/boris-cherny-katelyn-lesse-transcript/). These are the vendor's own figures.
 - **Extra context isn't free.** [Context files raised cost by more than 20%](https://arxiv.org/abs/2602.11988) in one study without improving results in general.
 
 ## When not to

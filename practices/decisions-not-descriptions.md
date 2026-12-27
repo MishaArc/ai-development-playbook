@@ -13,7 +13,7 @@ Delete anything an agent would find by reading the code. That includes files gen
 ## Why
 - **Descriptions don't help.** [A study of context files](https://arxiv.org/abs/2602.11988) found that they generally didn't improve results and raised cost by more than 20%. Agents followed the instructions, but repository overviews didn't help. The authors recommend them for practices that aren't standard.
 - **Intent can't be inferred.** An agent can see what the code does. It can't see which of two reasonable options the team rejected last month, or why.
-- **It lets prompts get shorter.** The creator of Claude Code [reportedly keeps](https://www.testmuai.com/blog/boris-cherny-claude-code/) product, design and security files in the repository, and describes outcomes instead of steps.
+- **It tells the agent how your team decides.** The creator of Claude Code [has started experimenting](https://x.com/bcherny/status/2135821781680509089) with product, design and security files in his repositories, so that Claude works the team's way instead of assuming.
 
 ## When not to
 Don't write principles in advance. Add one when a real decision is made, or when you've corrected the same thing twice.

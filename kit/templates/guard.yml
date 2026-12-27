@@ -1,0 +1,31 @@
+name: Protected files
+
+# pull_request_target takes this file from the base branch, so a pull request
+# can't switch the check off. That is safe only while nothing from the pull
+# request is executed: this job reads its diff and runs the base branch's guard.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: Protected files
+    # A person adds this label after reading the change to the protected file.
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'protected-change-approved') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+      - name: Compare with the base branch
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --quiet origin "refs/pull/$PR/head"
+          python3 .github/guard.py diff "$BASE" "$HEAD"

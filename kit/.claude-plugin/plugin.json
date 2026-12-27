@@ -1,0 +1,8 @@
+{
+  "name": "playbook",
+  "displayName": "AI Development Playbook",
+  "version": "0.1.0",
+  "description": "Skills, agents and a merge guard for taking work from ticket to production with AI agents",
+  "author": { "name": "Mykhailo Zakutskyi" },
+  "engines": { "claude-code": ">=2.1.323" }
+}

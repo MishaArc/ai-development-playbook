@@ -1,0 +1,12 @@
+{
+  "name": "ai-development-playbook",
+  "owner": { "name": "Mykhailo Zakutskyi" },
+  "description": "The installable part of the AI Development Playbook",
+  "plugins": [
+    {
+      "name": "playbook",
+      "source": "./kit",
+      "description": "Skills, agents and a merge guard for taking work from ticket to production with AI agents"
+    }
+  ]
+}

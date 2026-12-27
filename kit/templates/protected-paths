@@ -1,0 +1,9 @@
+# Files that judge the work. Agents may add to these folders, but a file is
+# locked once it is committed. One pattern per line:
+#   folder/   everything inside it
+#   *         any characters within one folder
+#   **        any number of folders
+
+tests/acceptance/
+.github/workflows/
+.github/guard.py

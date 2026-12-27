@@ -1,0 +1,46 @@
+# Evidence
+
+Run on 2026-12-27 in a throwaway repository set up with the kit's own templates.
+
+| Criterion | What was run | What happened | Result |
+|---|---|---|---|
+| 1. Edits are blocked | Hook on a committed acceptance test | Exit 2, with the message below | Pass |
+| 2. Ordinary work is free | Hook on `src/shop.py` | Exit 0 | Pass |
+| 3. Drafts are free | Hook on a new acceptance test | Exit 0. A test confirms that it locks after the commit | Pass |
+| 4. Shell edits are caught | `sed` on a locked test, then the merge check | Exit 2, file listed | Pass |
+| 5. It can't be switched off | One change that emptied the list, replaced the guard and deleted a test | Exit 2, all three listed | Pass |
+| 6. It fails loudly | Merge check against a missing branch | Exit 2 | Pass |
+| 7. No setup, no effect | Hook outside git, and in a repository without the list | Exit 0 | Pass |
+| The workflow on GitHub | | | **Not checked** |
+
+Criterion 1, as the agent sees it:
+
+```text
+tests/acceptance/test_total.py is protected because it judges this work. Fix the
+code instead. If the file itself is wrong, stop and explain why to the person.
+```
+
+Criterion 5:
+
+```text
+changed: .claude/protected-paths
+changed: .github/guard.py
+deleted: tests/acceptance/test_total.py
+Protected files changed. A person must approve this.
+```
+
+## Do the tests notice a broken guard?
+The guard was broken in eight ways, and the test suite ran against each one.
+
+| Deliberate break | First run | After fixing the tests |
+|---|---|---|
+| Lock files before they are committed | Caught | Caught |
+| Stop protecting the list itself | Caught | Caught |
+| Read the list from the branch under review | **Missed** | Caught |
+| Follow renames | **Missed** | Caught |
+| Ignore symlinks | Caught | Caught |
+| Compare with the tip of main | Caught | Caught |
+| Let `*` cross folders | Caught | Caught |
+| Block new files | Caught | Caught |
+
+Both misses were weak tests, not bugs in the guard. One checked that a change was blocked, but not that the right file was the reason. The other never combined a rename with a second edit, which would have hidden that edit.

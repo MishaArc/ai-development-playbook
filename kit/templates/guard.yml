@@ -36,10 +36,12 @@ jobs:
             echo "The pull request changed, so its approval was withdrawn."
             exit 0
           fi
+          # An app that acts for a person shows the person as the actor, so check both.
           by=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/events" \
-            --jq ".[] | select(.event == \"labeled\" and .label.name == \"$LABEL\") | .actor.type" | tail -n 1)
+            --jq ".[] | select(.event == \"labeled\" and .label.name == \"$LABEL\")
+              | .actor.type + \" \" + (.performed_via_github_app.slug // \"directly\")" | tail -n 1)
           echo "Label added by: $by"
-          if [ "$by" = User ]; then echo "approved=true" >> "$GITHUB_OUTPUT"; fi
+          if [ "$by" = "User directly" ]; then echo "approved=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v7
         if: steps.approval.outputs.approved != 'true'
         with:

@@ -24,4 +24,7 @@ Committed acceptance tests change only when a person has approved the change.
 ## Decisions
 - **Locked when committed, not when created.** Otherwise the agent that drafts the acceptance tests couldn't revise them.
 - **The base branch is in charge.** The merge check takes its code and its list from the base branch, so a change can't rewrite the rules it is judged by.
-- **Approval is a label.** It leaves a record on the pull request. An agent with permission to add labels could add this one too, so teams that need more should also require review from a code owner.
+- **Some folders refuse new files too.** A new workflow, or a new setup file for the test runner, can change the outcome of a locked test without touching it. The list marks these with `closed:`.
+- **The merged result is what counts.** The merge check compares the base branch with the outcome of the merge, not with one earlier commit.
+- **Approval covers one version.** New commits or a new target branch withdraw it, and a label added by a bot or a workflow doesn't count.
+- **Approval is a label.** It leaves a record on the pull request. An agent that acts through a person's own account could add this one too, so teams that need more should also require review from a code owner.

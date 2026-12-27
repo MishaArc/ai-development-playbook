@@ -44,3 +44,15 @@ The guard was broken in eight ways, and the test suite ran against each one.
 | Block new files | Caught | Caught |
 
 Both misses were weak tests, not bugs in the guard. One checked that a change was blocked, but not that the right file was the reason. The other never combined a rename with a second edit, which would have hidden that edit.
+
+## Independent review
+On the same day, a fresh session attacked the guard while all 16 tests passed. Four attacks worked. Each now has a test that fails on the old guard.
+
+| Attack | Before | After |
+|---|---|---|
+| Add a `conftest.py` that marks every locked test as passed | Allowed | Blocked at merge |
+| Add a new workflow file | Allowed | Blocked at merge |
+| Revert a locked test in a branch with two merge bases | Allowed | Blocked at merge |
+| Edit a locked test in a checkout that git refuses to read | Allowed by the hook | Blocked by the hook |
+
+Still open: running `git init` inside the test folder gets past the hook. The merge check doesn't depend on the hook.

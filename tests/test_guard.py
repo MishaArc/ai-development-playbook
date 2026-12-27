@@ -43,12 +43,11 @@ class GuardTest(unittest.TestCase):
         self.git("add", "-A")
         self.git("commit", "-q", "-m", message)
 
-    def hook(self, path, key="file_path", tool="Edit", **env):
+    def hook(self, path, key="file_path", tool="Edit"):
         event = {"cwd": str(self.repo), "tool_name": tool, "tool_input": {key: str(path)}}
         return subprocess.run(
             [sys.executable, str(GUARD), "hook"],
             input=json.dumps(event), capture_output=True, text=True, cwd=self.repo,
-            env={**os.environ, **env},
         )
 
     def diff(self, base="main", head="HEAD"):
@@ -107,9 +106,9 @@ class GuardTest(unittest.TestCase):
         self.git("commit", "-q", "-m", "no config")
         self.assertEqual(self.hook(self.repo / "tests/acceptance/test_login.py").returncode, 0)
 
-    def test_hook_blocks_when_git_refuses_the_repository(self):
-        path = self.repo / "tests/acceptance/test_login.py"
-        result = self.hook(path, GIT_TEST_ASSUME_DIFFERENT_OWNER="1")
+    def test_hook_blocks_when_git_cannot_read_the_repository(self):
+        self.write(".git/config", "[broken")
+        result = self.hook(self.repo / "tests/acceptance/test_login.py")
         self.assertEqual(result.returncode, 2)
         self.assertIn("can't read this repository", result.stderr)
 

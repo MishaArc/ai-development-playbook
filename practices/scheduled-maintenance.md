@@ -12,7 +12,7 @@ Start with one job. Add the next when you've merged its pull requests for a mont
 
 ## Why
 - **More code needs more upkeep.** When agents write code faster, dead code and flaky tests build up faster too.
-- **It is already in use.** The creator of Claude Code [reportedly runs weekly routines](https://flaviocopes.com/boris-cherny-claude-code-2026/) for dead code, flaky tests, slow CI and documentation.
+- **It is already in use.** The creator of Claude Code [says he runs weekly routines](https://x.com/bcherny/status/2135821781680509089) for dead code, flaky tests, CI speed and documentation. Anthropic's docs also [describe a weekly documentation check](https://code.claude.com/docs/en/routines) that opens pull requests.
 - **The job is well defined.** A flaky test either stops failing or it doesn't, so results are easy to check.
 
 There are no published measurements of the long-term effect, so it stays *Emerging*.

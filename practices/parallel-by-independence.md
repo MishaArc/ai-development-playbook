@@ -13,7 +13,7 @@ Keep work with one agent when the pieces change the same functions, the same sch
 ## Why
 - **Coordination is where agents fail.** In [CooperBench](https://arxiv.org/abs/2601.13295), over 600 tasks gave two agents compatible features that touched overlapping code. Success dropped by about 30% on average compared with one agent building both.
 - **Splitting one build among subagents gives mixed results.** [A study of whole-program tasks](https://arxiv.org/pdf/2611.33893) measured gains of about 1–5 points on randomly drawn tasks. Gains were larger on one benchmark's hard tasks. On one tightly coupled project, the multi-agent version ended 20 points lower because agents broke code that others relied on.
-- **Separate tasks are different.** Nothing needs coordinating, so the limit becomes how quickly results can be checked. The creator of Claude Code [reportedly does about 95% of his work](https://www.testmuai.com/blog/boris-cherny-claude-code/) in Projects, which [run each task as its own cloud session and branch](https://code.claude.com/docs/en/claude-projects.md).
+- **Separate tasks are different.** Nothing needs coordinating. The creator of Claude Code [says he does 95% of his work](https://x.com/bcherny/status/2135821781680509089) in Projects, where [each cloud thread works on its own branch](https://code.claude.com/docs/en/claude-projects.md). That shows the approach is in use, not that it works better. In our judgment, the limit then becomes how quickly results can be checked.
 
 ## When not to
 Don't start more agents than you can review properly. Finished work that nobody has checked isn't progress.

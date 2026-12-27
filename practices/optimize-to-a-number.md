@@ -12,7 +12,7 @@ Have it keep a list of what it tried, including what didn't work.
 
 ## Why
 - **It is an ideal finish condition.** The result is a number, so the agent can judge each attempt without you.
-- **It is already in use.** The creator of Claude Code [reportedly works this way](https://www.testmuai.com/blog/boris-cherny-claude-code/), with a page-load target of 500 ms as his example.
+- **It is already in use.** The creator of Claude Code [recommends prompts with a measurable target](https://x.com/bcherny/status/2135821781680509089), such as a page that loads in under 500 ms or 90th percentile CI time under 5 minutes. The guardrail below is this playbook's addition, not his.
 - **The guardrail matters as much as the target.** A single number can be reached in ways nobody wants, such as caching stale data.
 
 This rests on practitioner reports, not measurements, so it stays *Emerging*.

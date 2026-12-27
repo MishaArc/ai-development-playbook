@@ -12,7 +12,7 @@ Do this before the next task builds on the result, not at the end of the week.
 
 ## Why
 - **Unverified mistakes multiply.** [In a study of chained requests](https://arxiv.org/pdf/2611.02207), a request built on undetected broken code failed about twice as often. Once code had been verified, agents built on it almost as well as on human code.
-- **Passing tests can hide a missing feature.** [Research on mocks written by agents](https://arxiv.org/pdf/2610.14629) found that they are often shaped to make a test pass, without behaving like the real dependency.
+- **Passing tests can hide weakened checks.** [A benchmark of 165 mock-writing tasks](https://arxiv.org/pdf/2610.14629) found that agents got more tests to run than models working alone, but their mocks were no more faithful overall to the reference tests. Their most common fault was leaving out a check on how a dependency is called. The authors conclude that agents often drop such checks to get a test passing. This is a preprint, and all three agents ran on one model.
 - **It makes review possible.** Reading evidence takes less time than repeating the check, and for a run nobody watched it is the only record.
 
 ## When not to

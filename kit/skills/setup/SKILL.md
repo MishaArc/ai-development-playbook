@@ -14,7 +14,7 @@ Set up this repository using the templates in `${CLAUDE_PLUGIN_ROOT}/templates/`
    - `guard.yml` to `.github/workflows/guard.yml`
    - `${CLAUDE_PLUGIN_ROOT}/scripts/guard.py` to `.github/guard.py`
 3. Interview the person to fill in the principle files. Ask only what the code can't tell you, and delete every section that ends up empty.
-4. Match `.claude/protected-paths` to where this project keeps its acceptance tests.
+4. Match `.claude/protected-paths` to where this project keeps its acceptance tests. Add the setup and config files its test runner loads as `closed:` patterns, because a new one can change what a locked test does.
 5. If there is no `CLAUDE.md`, write one with only the commands to run and check the project, plus any trap you found that the code doesn't explain. Skip architecture and file layout.
 
-Finish by listing what the person has to do on GitHub: create the `protected-change-approved` label, make the `Protected files` check required on the main branch, and block direct pushes to it.
+Finish by listing what the person has to do on GitHub: create the `protected-change-approved` label, make the `Protected files` check required on the main branch, and block direct pushes to it. In a public repository they also have to allow `pull_request_target` for this workflow in an Actions policy, because GitHub blocks it by default. The hook needs Claude Code 2.1.295 or later to block an edit when the guard itself crashes.

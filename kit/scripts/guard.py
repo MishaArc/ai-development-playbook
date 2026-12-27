@@ -5,7 +5,8 @@
     guard.py diff BASE HEAD    merge check, compares two commits
 
 Patterns live in .claude/protected-paths, one per line. New files are allowed,
-and a file is locked once it has been committed. Exit code 2 means "blocked".
+and a file is locked once it has been committed. A line that starts with
+"closed:" also refuses new files at merge. Exit code 2 means "blocked".
 """
 from __future__ import annotations
 
@@ -16,10 +17,12 @@ import subprocess
 import sys
 
 CONFIG = ".claude/protected-paths"
+CLOSED = "closed:"
 
 
 def git(cwd: str, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True)
+    env = {**os.environ, "LC_ALL": "C"}  # run_hook reads git's error message
+    return subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True, env=env)
 
 
 def to_regex(pattern: str) -> re.Pattern[str]:
@@ -42,14 +45,21 @@ def to_regex(pattern: str) -> re.Pattern[str]:
     return re.compile(out + r"\Z")
 
 
-def load_patterns(cwd: str, commit: str) -> list[re.Pattern[str]] | None:
-    """Read the committed list, so an uncommitted edit to it changes nothing."""
+def load_patterns(
+    cwd: str, commit: str
+) -> tuple[list[re.Pattern[str]], list[re.Pattern[str]]] | None:
+    """Return all patterns, and the closed ones among them.
+
+    Reads the committed list, so an uncommitted edit to it changes nothing.
+    """
     shown = git(cwd, "show", f"{commit}:{CONFIG}")
     if shown.returncode != 0:
         return None
     lines = (line.strip() for line in shown.stdout.splitlines())
     patterns = [line for line in lines if line and not line.startswith("#")]
-    return [to_regex(p) for p in [CONFIG, *patterns]]
+    closed = [p.removeprefix(CLOSED).strip() for p in patterns if p.startswith(CLOSED)]
+    locked = [p for p in patterns if not p.startswith(CLOSED)]
+    return [to_regex(p) for p in [CONFIG, *locked, *closed]], [to_regex(p) for p in closed]
 
 
 def is_protected(path: str, patterns: list[re.Pattern[str]]) -> bool:
@@ -74,11 +84,15 @@ def run_hook() -> int:
     # Use the checkout that holds the file, which may be a worktree.
     top = git(existing_parent(target), "rev-parse", "--show-toplevel")
     if top.returncode != 0:
-        return 0
+        if "not a git repository" in top.stderr:
+            return 0
+        print(f"The guard can't read this repository: {top.stderr.strip()}", file=sys.stderr)
+        return 2
     root = os.path.realpath(top.stdout.strip())
-    patterns = load_patterns(root, "HEAD")
-    if patterns is None:
+    loaded = load_patterns(root, "HEAD")
+    if loaded is None:
         return 0
+    patterns, _ = loaded
 
     # Check the path as named and where it really points, in case of a symlink.
     named = os.path.join(os.path.realpath(existing_parent(target)), os.path.basename(target))
@@ -96,19 +110,29 @@ def run_hook() -> int:
 
 
 def run_diff(base: str, head: str) -> int:
-    patterns = load_patterns(".", base)
-    if patterns is None:
+    loaded = load_patterns(".", base)
+    if loaded is None:
         print(f"{CONFIG} not found at {base}", file=sys.stderr)
         return 2
-    diff = git(".", "diff", "--name-status", "--no-renames", "-z", f"{base}...{head}")
+    patterns, closed = loaded
+    # Compare the base with the merged result. BASE...HEAD looks at one merge base
+    # only, so a branch that has several could hide a reverted file.
+    merged = git(".", "merge-tree", "--write-tree", "--no-messages", base, head)
+    if merged.returncode != 0:
+        reason = merged.stderr.strip() or "The branch conflicts with its base. Resolve that first."
+        print(reason, file=sys.stderr)
+        return 2
+    tree = merged.stdout.strip()
+    diff = git(".", "diff", "--name-status", "--no-renames", "-z", base, tree)
     if diff.returncode != 0:
         print(diff.stderr.strip(), file=sys.stderr)
         return 2
     fields = diff.stdout.split("\0")[:-1]
     changes = zip(fields[::2], fields[1::2])
-    blocked = [(s, p) for s, p in changes if s != "A" and is_protected(p, patterns)]
+    blocked = [(s, p) for s, p in changes if is_protected(p, closed if s == "A" else patterns)]
+    words = {"A": "added", "D": "deleted"}
     for status, path in blocked:
-        print(f"{'deleted' if status == 'D' else 'changed'}: {path}", file=sys.stderr)
+        print(f"{words.get(status, 'changed')}: {path}", file=sys.stderr)
     if blocked:
         print("Protected files changed. A person must approve this.", file=sys.stderr)
         return 2

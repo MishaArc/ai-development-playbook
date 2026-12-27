@@ -1,31 +1,52 @@
 name: Protected files
 
-# pull_request_target takes this file from the base branch, so a pull request
+# pull_request_target takes this file from the default branch, so a pull request
 # can't switch the check off. That is safe only while nothing from the pull
-# request is executed: this job reads its diff and runs the base branch's guard.
+# request is executed: this job reads its diff and runs the default branch's guard.
+# Public repositories block this event until an Actions policy allows it.
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
 
 permissions:
   contents: read
+  pull-requests: write # to withdraw the approval label
 
 jobs:
   guard:
     name: Protected files
-    # A person adds this label after reading the change to the protected file.
-    if: ${{ !contains(github.event.pull_request.labels.*.name, 'protected-change-approved') }}
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
+      # A person adds this label after reading the change to the protected file.
+      LABEL: protected-change-approved
+      LABELLED: ${{ contains(github.event.pull_request.labels.*.name, 'protected-change-approved') }}
+      # New commits or a new target branch: the approval was for something else.
+      OUTDATED: ${{ github.event.action == 'synchronize' || github.event.changes.base != null }}
     steps:
+      - name: Look for a person's approval
+        id: approval
+        if: env.LABELLED == 'true'
+        run: |
+          if [ "$OUTDATED" = true ]; then
+            gh api --silent -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/$LABEL"
+            echo "The pull request changed, so its approval was withdrawn."
+            exit 0
+          fi
+          by=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/events" \
+            --jq ".[] | select(.event == \"labeled\" and .label.name == \"$LABEL\") | .actor.type" | tail -n 1)
+          echo "Label added by: $by"
+          if [ "$by" = User ]; then echo "approved=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v7
+        if: steps.approval.outputs.approved != 'true'
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
       - name: Compare with the base branch
-        env:
-          PR: ${{ github.event.pull_request.number }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
+        if: steps.approval.outputs.approved != 'true'
         run: |
           git fetch --quiet origin "refs/pull/$PR/head"
           python3 .github/guard.py diff "$BASE" "$HEAD"

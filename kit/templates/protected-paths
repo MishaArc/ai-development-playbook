@@ -3,7 +3,15 @@
 #   folder/   everything inside it
 #   *         any characters within one folder
 #   **        any number of folders
+#   closed:   before a pattern, new files need approval too
 
 tests/acceptance/
-.github/workflows/
 .github/guard.py
+closed: .github/workflows/
+
+# Files that can change what a locked test does without touching it. These are
+# pytest's. List the setup and config files of your own test runner.
+closed: tests/acceptance/**/conftest.py
+closed: tests/conftest.py
+closed: conftest.py
+closed: pytest.ini

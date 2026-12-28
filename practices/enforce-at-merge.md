@@ -3,7 +3,7 @@ title: Enforce hard rules at the merge, not only in the editor
 status: standard
 stage: always
 summary: Hooks give fast feedback, but some cloud agents never run them. The merge check always applies.
-checked: 2026-12-27
+checked: 2026-12-28
 ---
 ## Do this
 Sort every rule into one of two groups:

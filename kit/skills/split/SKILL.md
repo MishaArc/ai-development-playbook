@@ -12,7 +12,7 @@ Split by independence, not by size. Two pieces are independent when each can be 
 
 For each task, give:
 - the goal, and which acceptance criteria it covers
-- the files it is expected to touch
+- the files it is expected to touch, and anything it must leave alone
 - a finish condition that can be checked by running something
 - what it must wait for, if anything
 

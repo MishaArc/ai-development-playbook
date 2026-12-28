@@ -14,6 +14,11 @@ Projects that already use the guard need to copy `guard.py` and `guard.yml` agai
 - Boris Cherny's practices now cite his own thread, his podcast transcript and Anthropic's post instead of write-ups. His thread was read through a Thread Reader copy, not on X.
 - No status changed.
 
+**Weekly review, 2026-12-28**
+- *Contained autonomy* now includes an independent test in which auto mode missed 81% of overreaching actions on unclear tasks, and advises naming the scope before an unattended run. The build stage and the `split` skill now ask for it too.
+- *Second model* now says that the reviewer should report problems, not rewrite the change, and is clearer that its main study is thin evidence for code.
+- *Enforce at merge* was re-checked without changes. No status changed.
+
 ## 2026-12-27
 First version: seven workflow stages, 14 practices and the kit.
 
